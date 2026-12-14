@@ -617,39 +617,47 @@ def seed_db() -> None:
         finally:
             conn.close()
 
-    if os.getenv("APP_ENV", "development").lower() == "production":
+    is_prod_env = os.getenv("APP_ENV", "development").lower() == "production"
+    allow_demo_seed = os.getenv("SEED_DEMO_DATA", "").strip().lower() == "true"
+    if is_prod_env and not allow_demo_seed:
         return
+
     conn = get_connection()
     try:
         now = datetime.now(timezone.utc).isoformat()
         # Seed local development admin account (never in production)
-        admin_exists = conn.execute(
-            "SELECT id FROM users WHERE LOWER(email) = 'admin@rentloop.app'"
-        ).fetchone()
-        if not admin_exists:
-            conn.execute(
-                """
-                INSERT OR IGNORE INTO users (
-                    id, name, email, password_hash, city, role,
-                    is_verified, email_verified, kyc_status, created_at
-                ) VALUES (?, ?, ?, ?, ?, 'admin', 1, 1, 'verified', ?)
-                """,
-                (
-                    "user-admin",
-                    "RentLoop Admin",
-                    "admin@rentloop.app",
-                    hash_password("AdminLoop@2026"),
-                    "Bengaluru, IN",
-                    now,
-                ),
-            )
-            conn.commit()
+        if not is_prod_env:
+            admin_exists = conn.execute(
+                "SELECT id FROM users WHERE LOWER(email) = 'admin@rentloop.app'"
+            ).fetchone()
+            if not admin_exists:
+                conn.execute(
+                    """
+                    INSERT OR IGNORE INTO users (
+                        id, name, email, password_hash, city, role,
+                        is_verified, email_verified, kyc_status, created_at
+                    ) VALUES (?, ?, ?, ?, ?, 'admin', 1, 1, 'verified', ?)
+                    """,
+                    (
+                        "user-admin",
+                        "RentLoop Admin",
+                        "admin@rentloop.app",
+                        hash_password("AdminLoop@2026"),
+                        "Bengaluru, IN",
+                        now,
+                    ),
+                )
+                conn.commit()
 
         count = conn.execute("SELECT COUNT(*) AS cnt FROM items").fetchone()["cnt"]
         if count > 0:
             return
 
-        demo_pw_hash = hash_password("RentLoop@2026")
+        import secrets as _secrets
+
+        demo_pw_hash = hash_password(
+            _secrets.token_urlsafe(32) if is_prod_env else "RentLoop@2026"
+        )
 
         seed_users = [
             ("user-rohan", "Rohan Mehta", "rohan@rentloop.local", demo_pw_hash, "Bengaluru, IN", 1, now),
