@@ -19,11 +19,11 @@
   "rewrites": [
     {
       "source": "/api/(.*)",
-      "destination": "https://REPLACE_WITH_YOUR_RENDER_SERVICE.onrender.com/api/$1"
+      "destination": "https://rentloop-api-stqh.onrender.com/api/$1"
     },
     {
       "source": "/uploads/(.*)",
-      "destination": "https://REPLACE_WITH_YOUR_RENDER_SERVICE.onrender.com/uploads/$1"
+      "destination": "https://rentloop-api-stqh.onrender.com/uploads/$1"
     }
   ]
 }
