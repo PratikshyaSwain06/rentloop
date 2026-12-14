@@ -1,4 +1,5 @@
 .env
+.env.example
 rentloop.db
 rentloop.db-shm
 rentloop.db-wal
