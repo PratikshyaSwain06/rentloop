@@ -1,0 +1,16 @@
+.env
+.env.*
+!.env.example
+.git
+.github
+__pycache__/
+*.pyc
+.pytest_cache/
+rentloop.db
+rentloop.db-shm
+rentloop.db-wal
+uploads/
+test_api.py
+verify_production.py
+bench_perf.py
+DEPLOY.md

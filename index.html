@@ -1,0 +1,851 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RentLoop — Peer-to-Peer Rental Marketplace</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Top Sticky Navigation Bar -->
+  <header class="navbar" role="banner">
+    <div class="container navbar-inner">
+      <div class="nav-left">
+        <a href="#" class="brand" aria-label="RentLoop Home" id="brandHome">
+          <svg class="brand-logo" viewBox="0 0 40 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <path d="M11.5 4C7.35786 4 4 7.35786 4 11.5C4 15.6421 7.35786 19 11.5 19C14.8 19 17.2 16.9 20 11.5C22.8 6.1 25.2 4 28.5 4C32.6421 4 36 7.35786 36 11.5C36 15.6421 32.6421 19 28.5 19C25.2 19 22.8 16.9 20 11.5" stroke="#0D7A6F" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M20 11.5C17.2 6.1 14.8 4 11.5 4" stroke="#14B8A6" stroke-width="3.6" stroke-linecap="round"/>
+          </svg>
+          <span class="brand-name">RentLoop</span>
+        </a>
+
+        <!-- Location Selector -->
+        <div class="dropdown-wrapper" id="locationDropdownWrapper">
+          <button class="location-pill" id="locationBtn" aria-haspopup="listbox" aria-expanded="false">
+            <svg class="icon-sm text-teal" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+              <circle cx="12" cy="10" r="3"></circle>
+            </svg>
+            <span id="selectedLocation">Bengaluru, IN</span>
+            <svg class="icon-xs text-muted" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="6 9 12 15 18 9"></polyline>
+            </svg>
+          </button>
+          <div class="dropdown-menu" id="locationMenu" role="listbox" aria-label="Select City">
+            <button class="dropdown-item active" data-location="Bengaluru, IN">Bengaluru, IN</button>
+            <button class="dropdown-item" data-location="Mumbai, IN">Mumbai, IN</button>
+            <button class="dropdown-item" data-location="Delhi NCR, IN">Delhi NCR, IN</button>
+            <button class="dropdown-item" data-location="Hyderabad, IN">Hyderabad, IN</button>
+            <button class="dropdown-item" data-location="Pune, IN">Pune, IN</button>
+            <button class="dropdown-item" data-location="All Locations">All Locations</button>
+            <div class="dropdown-divider"></div>
+            <button type="button" class="dropdown-item dropdown-item-pin" id="openPinLocationBtn">📍 Pinpoint on Map...</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Unified Search Bar -->
+      <div class="nav-search">
+        <div class="search-box">
+          <input
+            type="text"
+            id="searchInput"
+            class="search-input"
+            placeholder="Search cameras, bikes, tools, furniture..."
+            aria-label="Search rental items"
+          />
+          <button class="search-clear" id="searchClearBtn" aria-label="Clear search" hidden>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+              <line x1="18" y1="6" x2="6" y2="18"></line>
+              <line x1="6" y1="6" x2="18" y2="18"></line>
+            </svg>
+          </button>
+          <button class="search-submit" id="searchSubmitBtn" aria-label="Search">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="11" cy="11" r="8"></circle>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Right Actions -->
+      <div class="nav-right">
+        <button class="nav-link-btn" id="myRentalsBtn" aria-label="My Rentals" title="My Rentals">
+          <svg class="nav-link-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"></path>
+          </svg>
+          <span class="nav-link-text">My Rentals</span>
+          <span class="nav-badge" id="wishlistCountBadge" hidden>0</span>
+        </button>
+
+        <button class="icon-btn" id="messagesBtn" aria-label="Messages" title="Messages">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+          </svg>
+          <span class="nav-badge chat-unread-badge" id="chatUnreadBadge" hidden>0</span>
+        </button>
+
+        <div class="dropdown-wrapper">
+          <button class="icon-btn" id="notifBtn" aria-label="Notifications" aria-expanded="false">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
+              <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+            </svg>
+            <span class="notif-dot"></span>
+          </button>
+          <div class="dropdown-menu dropdown-menu-right notif-popover" id="notifMenu">
+            <div class="popover-header">
+              <span>Notifications</span>
+              <button class="text-btn" id="markReadBtn">Mark all read</button>
+            </div>
+            <div id="notifList">
+              <p class="modal-subtitle" style="padding:8px;">Sign in to see live notifications.</p>
+            </div>
+          </div>
+        </div>
+
+        <button class="btn-secondary auth-nav-btn" id="authNavBtn">Sign In</button>
+
+        <div class="dropdown-wrapper" id="userMenuWrapper" hidden>
+          <button class="avatar-btn" id="avatarBtn" aria-label="User Profile" aria-expanded="false">
+            <span class="avatar-fallback" id="avatarInitials">PK</span>
+          </button>
+          <div class="dropdown-menu dropdown-menu-right" id="userMenu">
+            <div class="user-menu-header">
+              <strong id="userMenuName">User</strong>
+              <span id="userMenuEmail">user@example.com</span>
+            </div>
+            <button class="dropdown-item" id="openProfileBtn">Profile &amp; Settings</button>
+            <button class="dropdown-item" id="openAdminBtn" hidden>Admin Dashboard</button>
+            <button class="dropdown-item" id="logoutBtn">Sign Out</button>
+          </div>
+        </div>
+
+        <button class="btn-primary" id="listItemBtn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
+            <line x1="12" y1="5" x2="12" y2="19"></line>
+            <line x1="5" y1="12" x2="19" y2="12"></line>
+          </svg>
+          <span>List an Item</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Category Filter Bar -->
+  <nav class="category-bar" aria-label="Rental Categories">
+    <div class="container category-scroll" id="categoryList">
+      <button class="category-tab active" data-category="all">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="3" width="7" height="7" rx="1.5"></rect>
+          <rect x="14" y="3" width="7" height="7" rx="1.5"></rect>
+          <rect x="14" y="14" width="7" height="7" rx="1.5"></rect>
+          <rect x="3" y="14" width="7" height="7" rx="1.5"></rect>
+        </svg>
+        <span>All Items</span>
+      </button>
+      <button class="category-tab" data-category="vehicles">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M14 16H9m10 0h3v-3.15a1 1 0 0 0-.84-.99L16 11l-2.7-3.6a1 1 0 0 0-.8-.4H5.24a2 2 0 0 0-1.8 1.1l-.8 1.63A6 6 0 0 0 2 12.42V16h2"></path>
+          <circle cx="6.5" cy="16.5" r="2.5"></circle>
+          <circle cx="16.5" cy="16.5" r="2.5"></circle>
+        </svg>
+        <span>Vehicles</span>
+      </button>
+      <button class="category-tab" data-category="cameras">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path>
+          <circle cx="12" cy="13" r="4"></circle>
+        </svg>
+        <span>Cameras &amp; Gear</span>
+      </button>
+      <button class="category-tab" data-category="electronics">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="2" y="3" width="20" height="14" rx="2"></rect>
+          <line x1="8" y1="21" x2="16" y2="21"></line>
+          <line x1="12" y1="17" x2="12" y2="21"></line>
+        </svg>
+        <span>Electronics</span>
+      </button>
+      <button class="category-tab" data-category="furniture">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M19 9V6a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v3"></path>
+          <path d="M3 16a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-5a2 2 0 0 0-4 0v2H7v-2a2 2 0 0 0-4 0Z"></path>
+          <path d="M5 18v2"></path>
+          <path d="M19 18v2"></path>
+        </svg>
+        <span>Furniture</span>
+      </button>
+      <button class="category-tab" data-category="tools">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"></path>
+        </svg>
+        <span>Power Tools</span>
+      </button>
+      <button class="category-tab" data-category="properties">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+          <polyline points="9 22 9 12 15 12 15 22"></polyline>
+        </svg>
+        <span>Properties</span>
+      </button>
+      <button class="category-tab" data-category="sports">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="5.5" cy="17.5" r="3.5"></circle>
+          <circle cx="18.5" cy="17.5" r="3.5"></circle>
+          <path d="M15 6a1 1 0 1 0 0-2 1 1 0 0 0 0 2zm-3 11.5V14l-3-3 4-3 2 3h2"></path>
+        </svg>
+        <span>Sports &amp; Outdoors</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Main Content -->
+  <main class="main-content">
+    <div class="container">
+      <!-- Hero / Filter Control Bar -->
+      <section class="hero-toolbar" aria-label="Marketplace Filters">
+        <div class="hero-title-group">
+          <h1 class="hero-title">Rent anything nearby, hassle-free</h1>
+          <span class="results-count" id="resultsCount">Showing 8 items</span>
+        </div>
+
+        <div class="filter-controls">
+          <!-- Duration Segmented Toggle -->
+          <div class="segmented-control" role="group" aria-label="Rental Duration">
+            <button class="seg-btn active" data-duration="daily">Daily</button>
+            <button class="seg-btn" data-duration="weekly">Weekly</button>
+            <button class="seg-btn" data-duration="monthly">Monthly</button>
+          </div>
+
+          <!-- Price Dropdown -->
+          <div class="dropdown-wrapper">
+            <button class="filter-pill" id="priceBtn" aria-haspopup="listbox" aria-expanded="false">
+              <span id="selectedPriceLabel">Price: Any</span>
+              <svg class="icon-xs text-muted" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="6 9 12 15 18 9"></polyline>
+              </svg>
+            </button>
+            <div class="dropdown-menu dropdown-menu-right" id="priceMenu" role="listbox">
+              <button class="dropdown-item active" data-price="any">Price: Any</button>
+              <button class="dropdown-item" data-price="under500">Under ₹500 /day</button>
+              <button class="dropdown-item" data-price="500to1500">₹500 – ₹1,500 /day</button>
+              <button class="dropdown-item" data-price="above1500">Above ₹1,500 /day</button>
+            </div>
+          </div>
+
+          <!-- Distance Radius Dropdown -->
+          <div class="dropdown-wrapper">
+            <button class="filter-pill" id="radiusBtn" aria-haspopup="listbox" aria-expanded="false">
+              <span id="selectedRadiusLabel">Radius: Any</span>
+              <svg class="icon-xs text-muted" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="6 9 12 15 18 9"></polyline>
+              </svg>
+            </button>
+            <div class="dropdown-menu dropdown-menu-right" id="radiusMenu" role="listbox">
+              <button class="dropdown-item active" data-radius="any">Radius: Any</button>
+              <button class="dropdown-item" data-radius="2">Within 2 km</button>
+              <button class="dropdown-item" data-radius="5">Within 5 km</button>
+              <button class="dropdown-item" data-radius="10">Within 10 km</button>
+              <button class="dropdown-item" data-radius="25">Within 25 km</button>
+            </div>
+          </div>
+
+          <!-- Save Search Alert Button -->
+          <button type="button" class="filter-pill" id="saveSearchBtn" title="Get notified when matching items are listed">
+            <span>🔔 Save Alert</span>
+          </button>
+
+          <!-- Sort Dropdown -->
+          <div class="dropdown-wrapper">
+            <button class="filter-pill" id="sortBtn" aria-haspopup="listbox" aria-expanded="false">
+              <span id="selectedSortLabel">Sort: Newest</span>
+              <svg class="icon-xs text-muted" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="6 9 12 15 18 9"></polyline>
+              </svg>
+            </button>
+            <div class="dropdown-menu dropdown-menu-right" id="sortMenu" role="listbox">
+              <button class="dropdown-item active" data-sort="newest">Sort: Newest</button>
+              <button class="dropdown-item" data-sort="price_asc">Price: Low → High</button>
+              <button class="dropdown-item" data-sort="price_desc">Price: High → Low</button>
+              <button class="dropdown-item" data-sort="rating_desc">Top Rated</button>
+              <button class="dropdown-item" data-sort="distance_asc">Nearest First</button>
+            </div>
+          </div>
+
+          <!-- Grid / Map View Toggle -->
+          <div class="segmented-control view-toggle" role="group" aria-label="View Mode">
+            <button type="button" class="seg-btn active" id="viewGridBtn" data-view="grid">Grid</button>
+            <button type="button" class="seg-btn" id="viewMapBtn" data-view="map">Map</button>
+          </div>
+
+          <!-- Verified Owners Only Switch -->
+          <label class="verified-toggle" for="verifiedOnlyCheckbox">
+            <span class="toggle-label">Verified Owners Only</span>
+            <input type="checkbox" id="verifiedOnlyCheckbox" class="sr-only" />
+            <span class="toggle-track" aria-hidden="true">
+              <span class="toggle-text-on">ON</span>
+              <span class="toggle-text-off">OFF</span>
+              <span class="toggle-thumb"></span>
+            </span>
+          </label>
+        </div>
+      </section>
+
+      <!-- Rental Listings Grid -->
+      <section class="listings-grid" id="listingsGrid" aria-live="polite">
+        <!-- Cards rendered dynamically by app.js -->
+      </section>
+
+      <!-- Nearby Map View -->
+      <section class="map-view-section" id="mapViewSection" hidden>
+        <div id="rentloopMap" aria-label="Nearby rentals map"></div>
+      </section>
+
+      <!-- Empty State -->
+      <div class="empty-state" id="emptyState" hidden>
+        <div class="empty-icon">🔍</div>
+        <h2>No matching rentals found</h2>
+        <p>Try clearing your search query, changing the price range, or exploring all categories.</p>
+        <button class="btn-primary" id="resetFiltersBtn">Reset All Filters</button>
+      </div>
+
+      <!-- Recently Viewed Section -->
+      <section class="recently-viewed-section" id="recentlyViewedSection" hidden>
+        <h2 class="section-heading">Recently Viewed</h2>
+        <div class="similar-items-grid" id="recentlyViewedGrid"></div>
+      </section>
+    </div>
+  </main>
+
+  <!-- Legal & Trust Footer -->
+  <footer class="site-footer" role="contentinfo">
+    <div class="container footer-inner">
+      <div>
+        <strong>RentLoop</strong>
+        <span class="footer-copy"> · Peer-to-Peer Rental Marketplace with OTP Handover &amp; Protected Deposits</span>
+      </div>
+      <div class="footer-links">
+        <button type="button" class="text-btn" data-policy="terms">Terms of Service</button>
+        <button type="button" class="text-btn" data-policy="privacy">Privacy Policy</button>
+        <button type="button" class="text-btn" data-policy="cancellation">Cancellation &amp; Refunds</button>
+        <button type="button" class="text-btn" data-policy="damage">Damage &amp; Deposit Policy</button>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Quick View / Booking Modal -->
+  <div class="modal-backdrop" id="itemModalBackdrop" hidden>
+    <div class="modal-card item-modal" role="dialog" aria-modal="true" aria-labelledby="modalItemTitle">
+      <button class="modal-close" id="closeItemModal" aria-label="Close modal">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+          <line x1="18" y1="6" x2="6" y2="18"></line>
+          <line x1="6" y1="6" x2="18" y2="18"></line>
+        </svg>
+      </button>
+      <div class="item-modal-grid" id="itemModalBody">
+        <!-- Populated by app.js -->
+      </div>
+    </div>
+  </div>
+
+  <!-- List an Item Modal (UI Preview) -->
+  <div class="modal-backdrop" id="listModalBackdrop" hidden>
+    <div class="modal-card list-modal" role="dialog" aria-modal="true" aria-labelledby="listModalTitle">
+      <div class="modal-header">
+        <div>
+          <h2 id="listModalTitle">List an Item on RentLoop</h2>
+          <p class="modal-subtitle">Turn your idle gear into passive income with verified renters.</p>
+        </div>
+        <button class="modal-close static" id="closeListModal" aria-label="Close modal">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+      <form id="listItemForm" class="list-form">
+        <div class="form-row">
+          <div class="form-group">
+            <label for="newItemTitle">Item Title</label>
+            <input type="text" id="newItemTitle" placeholder="e.g., GoPro Hero 12 Black Creator Kit" required />
+          </div>
+          <div class="form-group">
+            <label for="newItemCategory">Category</label>
+            <select id="newItemCategory" required>
+              <option value="cameras">Cameras &amp; Gear</option>
+              <option value="vehicles">Vehicles</option>
+              <option value="electronics">Electronics</option>
+              <option value="furniture">Furniture</option>
+              <option value="tools">Power Tools</option>
+              <option value="properties">Properties</option>
+              <option value="sports">Sports &amp; Outdoors</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="newItemPrice">Daily Rate (₹)</label>
+            <input type="number" id="newItemPrice" placeholder="750" min="50" required />
+          </div>
+          <div class="form-group">
+            <label for="newItemArea">Neighborhood</label>
+            <input type="text" id="newItemArea" placeholder="e.g., Indiranagar" required />
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group" style="justify-content:center;">
+            <label style="display:flex;align-items:center;gap:8px;cursor:pointer;">
+              <input type="checkbox" id="newItemDeliveryAvail" style="width:16px;height:16px;" />
+              <span>Offer Doorstep Delivery</span>
+            </label>
+          </div>
+          <div class="form-group">
+            <label for="newItemDeliveryFee">Delivery Fee (₹)</label>
+            <input type="number" id="newItemDeliveryFee" placeholder="150" min="0" value="0" />
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="newItemDesc">Condition &amp; What's Included</label>
+          <textarea id="newItemDesc" rows="3" placeholder="Describe condition, accessories included, and pickup/delivery options..."></textarea>
+        </div>
+        <div class="form-group">
+          <div class="pin-map-toolbar">
+            <label>Pinpoint Pickup Location (click map or drag pin)</label>
+            <button type="button" class="btn-xs" id="useItemGpsBtn">Use My GPS</button>
+          </div>
+          <div id="itemLocationMap" class="pin-map-box"></div>
+          <span class="pin-coords-badge" id="itemPinCoords">12.9716, 77.5946</span>
+        </div>
+        <div class="form-group">
+          <label for="newItemImages">Photos (up to 5 · JPEG, PNG, WebP · max 5 MB each)</label>
+          <label class="upload-dropzone" for="newItemImages" id="uploadDropzone">
+            <input type="file" id="newItemImages" accept="image/jpeg,image/png,image/webp" multiple hidden />
+            <span class="upload-drop-title">Click to select or drag &amp; drop photos</span>
+            <span class="upload-drop-sub">First photo becomes the cover image</span>
+          </label>
+          <div class="upload-preview-grid" id="uploadPreviewGrid" hidden></div>
+        </div>
+        <div class="form-actions">
+          <button type="button" class="btn-secondary" id="cancelListBtn">Cancel</button>
+          <button type="submit" class="btn-primary">Publish Listing</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Auth Modal (Login / Register) -->
+  <div class="modal-backdrop" id="authModalBackdrop" hidden>
+    <div class="modal-card auth-modal" role="dialog" aria-modal="true" aria-labelledby="authModalTitle">
+      <div class="modal-header">
+        <div>
+          <h2 id="authModalTitle">Welcome to RentLoop</h2>
+          <p class="modal-subtitle">Sign in or create an account to book, save, or list items.</p>
+        </div>
+        <button class="modal-close static" id="closeAuthModal" aria-label="Close modal">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+
+      <div class="auth-tabs" role="tablist">
+        <button type="button" class="auth-tab active" data-auth-tab="login">Sign In</button>
+        <button type="button" class="auth-tab" data-auth-tab="register">Create Account</button>
+      </div>
+
+      <p class="auth-error" id="authErrorMsg" hidden></p>
+
+      <a href="/api/auth/google/login" class="btn-google" id="googleSignInBtn" hidden>
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+          <path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.55-.2-2.27H12v4.3h6.45a5.52 5.52 0 0 1-2.39 3.62v3h3.87c2.26-2.08 3.56-5.15 3.56-8.65z"/>
+          <path fill="#34A853" d="M12 24c3.24 0 5.95-1.07 7.93-2.91l-3.87-3c-1.07.72-2.45 1.15-4.06 1.15-3.12 0-5.77-2.11-6.72-4.95H1.28v3.1A12 12 0 0 0 12 24z"/>
+          <path fill="#FBBC05" d="M5.28 14.29A7.2 7.2 0 0 1 4.9 12c0-.79.14-1.56.38-2.29v-3.1H1.28A12 12 0 0 0 0 12c0 1.94.46 3.77 1.28 5.39l4-3.1z"/>
+          <path fill="#EA4335" d="M12 4.76c1.76 0 3.34.61 4.58 1.8l3.44-3.44C17.95 1.19 15.24 0 12 0A12 12 0 0 0 1.28 6.61l4 3.1c.95-2.84 3.6-4.95 6.72-4.95z"/>
+        </svg>
+        <span>Continue with Google</span>
+      </a>
+      <div class="auth-divider" id="googleAuthDivider" hidden><span>or continue with email</span></div>
+
+      <form id="loginForm" class="list-form">
+        <div class="form-group">
+          <label for="loginEmail">Email</label>
+          <input type="email" id="loginEmail" placeholder="you@example.com" required />
+        </div>
+        <div class="form-group">
+          <label for="loginPassword">Password</label>
+          <input type="password" id="loginPassword" placeholder="Enter your password" required />
+        </div>
+        <div style="display:flex; justify-content:flex-end;">
+          <button type="button" class="text-btn" id="showResetFlowBtn">Forgot password?</button>
+        </div>
+        <button type="submit" class="btn-primary" style="width:100%; height:44px;">Sign In</button>
+      </form>
+
+      <form id="resetPwForm" class="list-form" hidden>
+        <div class="form-group">
+          <label for="resetEmail">Account Email</label>
+          <input type="email" id="resetEmail" placeholder="you@example.com" required />
+        </div>
+        <button type="button" class="btn-secondary" id="requestResetTokenBtn" style="width:100%;">Generate Reset Token</button>
+        <p class="modal-subtitle" id="devResetHint" hidden></p>
+        <div class="form-group">
+          <label for="resetTokenInput">Reset Token</label>
+          <input type="text" id="resetTokenInput" placeholder="Paste reset token" />
+        </div>
+        <div class="form-group">
+          <label for="resetNewPassword">New Password (min 8 chars)</label>
+          <input type="password" id="resetNewPassword" placeholder="••••••••" minlength="8" />
+        </div>
+        <button type="submit" class="btn-primary" style="width:100%; height:42px;">Reset Password</button>
+      </form>
+
+      <form id="registerForm" class="list-form" hidden>
+        <div class="form-group">
+          <label for="regName">Full Name</label>
+          <input type="text" id="regName" placeholder="e.g., Pratikshya Kar" minlength="2" required />
+        </div>
+        <div class="form-group">
+          <label for="regEmail">Email</label>
+          <input type="email" id="regEmail" placeholder="you@example.com" required />
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="regPassword">Password (min 8 chars)</label>
+            <input type="password" id="regPassword" placeholder="••••••••" minlength="8" required />
+          </div>
+          <div class="form-group">
+            <label for="regCity">City</label>
+            <select id="regCity">
+              <option value="Bengaluru, IN">Bengaluru, IN</option>
+              <option value="Mumbai, IN">Mumbai, IN</option>
+              <option value="Delhi NCR, IN">Delhi NCR, IN</option>
+              <option value="Hyderabad, IN">Hyderabad, IN</option>
+              <option value="Pune, IN">Pune, IN</option>
+            </select>
+          </div>
+        </div>
+        <button type="submit" class="btn-primary" style="width:100%; height:44px;">Create Account</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- My Rentals Modal (Bookings & Saved Items) -->
+  <div class="modal-backdrop" id="myRentalsModalBackdrop" hidden>
+    <div class="modal-card rentals-modal" role="dialog" aria-modal="true" aria-labelledby="myRentalsTitle">
+      <div class="modal-header">
+        <div>
+          <h2 id="myRentalsTitle">My Rentals</h2>
+          <p class="modal-subtitle">Track your active bookings and saved wishlist items.</p>
+        </div>
+        <button class="modal-close static" id="closeMyRentalsModal" aria-label="Close modal">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+      <div class="auth-tabs four-cols">
+        <button type="button" class="auth-tab active" data-rentals-tab="bookings">My Bookings</button>
+        <button type="button" class="auth-tab" data-rentals-tab="saved">Saved Items</button>
+        <button type="button" class="auth-tab" data-rentals-tab="alerts">Saved Alerts</button>
+        <button type="button" class="auth-tab" data-rentals-tab="owner">Owner Hub</button>
+      </div>
+      <div id="myRentalsContent" class="rentals-list"></div>
+    </div>
+  </div>
+
+  <!-- Messages / Chat Modal -->
+  <div class="modal-backdrop" id="chatModalBackdrop" hidden>
+    <div class="modal-card chat-modal" role="dialog" aria-modal="true" aria-labelledby="chatModalTitle">
+      <div class="chat-layout">
+        <aside class="chat-sidebar">
+          <div class="chat-sidebar-header">
+            <h2 id="chatModalTitle">Messages</h2>
+          </div>
+          <div class="chat-thread-list" id="chatThreadList">
+            <p class="modal-subtitle" style="padding:14px;">No conversations yet.</p>
+          </div>
+        </aside>
+        <section class="chat-main">
+          <div class="chat-main-header">
+            <div id="chatActiveHeader">
+              <strong>Select a conversation</strong>
+              <span>Chat directly with owners or renters</span>
+            </div>
+            <button class="modal-close static" id="closeChatModal" aria-label="Close chat">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+                <line x1="18" y1="6" x2="6" y2="18"></line>
+                <line x1="6" y1="6" x2="18" y2="18"></line>
+              </svg>
+            </button>
+          </div>
+          <div class="chat-messages" id="chatMessagesList">
+            <p class="modal-subtitle" style="margin:auto;">Pick a conversation on the left or click "Chat with Owner" on any item.</p>
+          </div>
+          <form class="chat-input-bar" id="chatSendForm" hidden>
+            <button type="button" class="btn-secondary" id="makeOfferBtn" style="height:40px;padding:0 12px;font-size:0.8rem;white-space:nowrap;">Make Offer</button>
+            <input type="text" id="chatMessageInput" placeholder="Write a message about pickup, dates, or condition..." maxlength="1000" required />
+            <button type="submit" class="btn-primary">Send</button>
+          </form>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <!-- Leave Review Modal -->
+  <div class="modal-backdrop" id="reviewModalBackdrop" hidden>
+    <div class="modal-card auth-modal" role="dialog" aria-modal="true" aria-labelledby="reviewModalTitle">
+      <div class="modal-header">
+        <div>
+          <h2 id="reviewModalTitle">Rate Your Rental</h2>
+          <p class="modal-subtitle" id="reviewModalSubtitle">Share your experience to help the community.</p>
+        </div>
+        <button class="modal-close static" id="closeReviewModal" aria-label="Close modal">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+      <form id="reviewForm" class="list-form">
+        <div class="form-group">
+          <label>Rating</label>
+          <div class="star-picker" id="starPicker">
+            <button type="button" class="star-btn active" data-star="1">★</button>
+            <button type="button" class="star-btn active" data-star="2">★</button>
+            <button type="button" class="star-btn active" data-star="3">★</button>
+            <button type="button" class="star-btn active" data-star="4">★</button>
+            <button type="button" class="star-btn active" data-star="5">★</button>
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="reviewComment">Review Comment</label>
+          <textarea id="reviewComment" rows="3" placeholder="How was the item condition and pickup experience?" minlength="3" required></textarea>
+        </div>
+        <button type="submit" class="btn-primary" style="width:100%; height:44px;">Submit Verified Review</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Checkout & Printable Receipt Modal -->
+  <div class="modal-backdrop" id="receiptModalBackdrop" hidden>
+    <div class="modal-card auth-modal" role="dialog" aria-modal="true" aria-labelledby="receiptModalTitle">
+      <div class="modal-header">
+        <div>
+          <h2 id="receiptModalTitle">Checkout &amp; Receipt</h2>
+          <p class="modal-subtitle" id="receiptModalSubtitle">RentLoop Protected Payment</p>
+        </div>
+        <button class="modal-close static" id="closeReceiptModal" aria-label="Close modal">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+      <div id="receiptModalBody"></div>
+    </div>
+  </div>
+
+  <!-- Pinpoint User Location Modal -->
+  <div class="modal-backdrop" id="pinLocationModalBackdrop" hidden>
+    <div class="modal-card list-modal" role="dialog" aria-modal="true" aria-labelledby="pinLocationTitle">
+      <div class="modal-header">
+        <div>
+          <h2 id="pinLocationTitle">Pinpoint Your Exact Location</h2>
+          <p class="modal-subtitle">Click anywhere on the map or drag the pin to sort rentals by true distance.</p>
+        </div>
+        <button class="modal-close static" id="closePinLocationModal" aria-label="Close modal">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+      <div class="pin-map-toolbar" style="margin-bottom:8px;">
+        <span class="pin-coords-badge" id="userPinCoords">12.9716, 77.5946</span>
+        <button type="button" class="btn-xs" id="useUserGpsBtn">Use My GPS</button>
+      </div>
+      <div id="userLocationMap" class="pin-map-box large"></div>
+      <div class="form-actions" style="margin-top:14px;">
+        <button type="button" class="btn-secondary" id="clearUserPinBtn">Reset</button>
+        <button type="button" class="btn-primary" id="saveUserPinBtn">Set This Location</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Profile & Settings Modal -->
+  <div class="modal-backdrop" id="profileModalBackdrop" hidden>
+    <div class="modal-card rentals-modal" role="dialog" aria-modal="true" aria-labelledby="profileModalTitle">
+      <div class="modal-header">
+        <div>
+          <h2 id="profileModalTitle">Profile &amp; Account Settings</h2>
+          <p class="modal-subtitle" id="profileStatusSubtitle">Manage your profile, verification, and security.</p>
+        </div>
+        <button class="modal-close static" id="closeProfileModal" aria-label="Close modal">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+      <form id="profileUpdateForm" class="list-form">
+        <div class="form-row">
+          <div class="form-group">
+            <label for="profName">Full Name</label>
+            <input type="text" id="profName" minlength="2" required />
+          </div>
+          <div class="form-group">
+            <label for="profCity">City</label>
+            <input type="text" id="profCity" minlength="2" required />
+          </div>
+        </div>
+        <button type="submit" class="btn-primary" style="width:fit-content;">Save Profile</button>
+      </form>
+
+      <div class="owner-section-title" style="margin-top:16px;">Email Verification</div>
+      <div id="emailVerifySection" class="list-form">
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+          <button type="button" class="btn-secondary" id="sendEmailVerifyBtn">Get Verification Token</button>
+          <span class="modal-subtitle" id="devEmailVerifyHint" hidden></span>
+        </div>
+        <form id="emailVerifyForm" style="display:flex;gap:8px;">
+          <input type="text" id="emailVerifyTokenInput" placeholder="Paste email verification token" style="flex:1;padding:8px 10px;border:1px solid var(--border-strong);border-radius:8px;" />
+          <button type="submit" class="btn-primary">Verify Email</button>
+        </form>
+      </div>
+
+      <div class="owner-section-title" style="margin-top:16px;">Owner KYC Verification</div>
+      <form id="kycRequestForm" class="list-form">
+        <div class="form-group">
+          <input type="text" id="kycNoteInput" placeholder="Enter ID/address verification note for admin review..." minlength="5" required />
+        </div>
+        <button type="submit" class="btn-secondary" style="width:fit-content;">Request Verified Owner Badge</button>
+      </form>
+
+      <div class="owner-section-title" style="margin-top:16px;">Change Password &amp; Sessions</div>
+      <form id="changePwForm" class="list-form">
+        <div class="form-row">
+          <div class="form-group">
+            <label for="currPwInput">Current Password</label>
+            <input type="password" id="currPwInput" required />
+          </div>
+          <div class="form-group">
+            <label for="newPwInput">New Password (min 8 chars)</label>
+            <input type="password" id="newPwInput" minlength="8" required />
+          </div>
+        </div>
+        <div style="display:flex; gap:10px; flex-wrap:wrap;">
+          <button type="submit" class="btn-primary">Update Password</button>
+          <button type="button" class="btn-danger-outline" id="logoutAllBtn">Sign Out All Devices</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Public Owner Profile Modal -->
+  <div class="modal-backdrop" id="ownerProfileBackdrop" hidden>
+    <div class="modal-card rentals-modal" role="dialog" aria-modal="true" aria-labelledby="ownerProfileTitle">
+      <div class="modal-header">
+        <div>
+          <h2 id="ownerProfileTitle">Owner Profile</h2>
+          <p class="modal-subtitle" id="ownerProfileMeta"></p>
+        </div>
+        <button class="modal-close static" id="closeOwnerProfileModal" aria-label="Close modal">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+      <div id="ownerProfileBody" class="rentals-list"></div>
+    </div>
+  </div>
+
+  <!-- Report Listing / User Modal -->
+  <div class="modal-backdrop" id="reportModalBackdrop" hidden>
+    <div class="modal-card auth-modal" role="dialog" aria-modal="true" aria-labelledby="reportModalTitle">
+      <div class="modal-header">
+        <div>
+          <h2 id="reportModalTitle">Report Listing</h2>
+          <p class="modal-subtitle">Flag suspicious, fraudulent, or inappropriate content for moderation.</p>
+        </div>
+        <button class="modal-close static" id="closeReportModal" aria-label="Close modal">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+      <form id="reportForm" class="list-form">
+        <div class="form-group">
+          <label for="reportReason">Reason</label>
+          <select id="reportReason" required>
+            <option value="scam">Suspected Scam / Fraud</option>
+            <option value="spam">Spam / Duplicate</option>
+            <option value="damaged_item">Misrepresented / Damaged Item</option>
+            <option value="inappropriate">Inappropriate Content</option>
+            <option value="other">Other</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="reportDetails">Details</label>
+          <textarea id="reportDetails" rows="3" placeholder="Share helpful context for our moderation team..."></textarea>
+        </div>
+        <button type="submit" class="btn-primary" style="width:100%;">Submit Report</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Admin & Moderation Dashboard Modal -->
+  <div class="modal-backdrop" id="adminModalBackdrop" hidden>
+    <div class="modal-card item-modal" role="dialog" aria-modal="true" aria-labelledby="adminModalTitle" style="padding:24px;">
+      <div class="modal-header">
+        <div>
+          <h2 id="adminModalTitle">Admin &amp; Moderation Dashboard</h2>
+          <p class="modal-subtitle">Review KYC verifications, reports, deposit disputes, users, and audit logs.</p>
+        </div>
+        <button class="modal-close static" id="closeAdminModal" aria-label="Close modal">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+      <div class="auth-tabs" style="grid-template-columns: repeat(5, 1fr);">
+        <button type="button" class="auth-tab active" data-admin-tab="kyc">KYC</button>
+        <button type="button" class="auth-tab" data-admin-tab="reports">Reports</button>
+        <button type="button" class="auth-tab" data-admin-tab="disputes">Disputes</button>
+        <button type="button" class="auth-tab" data-admin-tab="users">Users</button>
+        <button type="button" class="auth-tab" data-admin-tab="audit">Audit</button>
+      </div>
+      <div id="adminModalBody" class="rentals-list"></div>
+    </div>
+  </div>
+
+  <!-- Reusable Action Modal (Replaces all window.prompt dialogs) -->
+  <div class="modal-backdrop" id="actionModalBackdrop" hidden>
+    <div class="modal-card auth-modal" role="dialog" aria-modal="true" aria-labelledby="actionModalTitle">
+      <div class="modal-header">
+        <div>
+          <h2 id="actionModalTitle">Action</h2>
+          <p class="modal-subtitle" id="actionModalSubtitle"></p>
+        </div>
+        <button class="modal-close static" id="closeActionModal" aria-label="Close modal">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+      <div id="actionModalBody"></div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div class="toast-container" id="toastContainer" aria-live="polite"></div>
+
+  <script defer src="data.js"></script>
+  <script defer src="app.js"></script>
+</body>
+</html>
